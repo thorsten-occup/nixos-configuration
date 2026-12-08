@@ -36,7 +36,7 @@
     # GitHub
     github-cli
     github-desktop
-    github-copilot-app
+    #github-copilot-app
     github-copilot-cli
 
     # Hardware/System Utilities (Optional)
