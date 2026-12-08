@@ -1,14 +1,45 @@
-{ pkgs, ... }: {
+{ config, pkgs, ... }: {
 
   ############################################################################
   # Enable nvidia driver (no support from nouveau ... any more)
   ############################################################################
 
-  hardware.graphics.enable = true;
+  #hardware.nvidia.branch = "legacy_580";
+
+  nixpkgs.config.allowUnfree = true;
+
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+
   services.xserver.videoDrivers = [ "nvidia" ];
-  hardware.nvidia.open = true;  # see the note above
-  hardware.nvidia.branch = "legacy_580";
-  hardware.nvidia.modesetting.enable = true;
+
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = false; # Required: MX130 (Maxwell) does not support NVIDIA open kernel modules
+    nvidiaSettings = true;
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true; # Adds `nvidia-offload` command
+      };
+      # Convert hex bus IDs from `lspci` to decimal (e.g., 02.0 -> 0@2:0)
+      intelBusId = "PCI:0@0:2:0";
+      nvidiaBusId = "PCI:1@0:0:0";
+    };
+  };
+
+  services.ollama = {
+    enable = true;
+    package = pkgs.ollama-cuda;
+  };
+
+  #environment.systemPackages = with pkgs; [
+  #  ollama-cuda
+  #];
 
   ############################################################################
   # Fingerprint reader
